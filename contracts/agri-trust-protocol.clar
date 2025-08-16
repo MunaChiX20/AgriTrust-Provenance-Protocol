@@ -61,6 +61,22 @@
       (or (is-eq role "distributor") 
           (is-eq role "retailer"))))
 
+;; Helper function to validate string input is not empty
+(define-private (is-valid-string (input (string-ascii 256)))
+  (> (len input) u0))
+
+;; Helper function to sanitize and validate participant name
+(define-private (validate-name (name (string-ascii 50)))
+  (and (> (len name) u0) (<= (len name) u50)))
+
+;; Helper function to sanitize and validate location
+(define-private (validate-location (location (string-ascii 100)))
+  (and (> (len location) u0) (<= (len location) u100)))
+
+;; Helper function to sanitize and validate certification
+(define-private (validate-certification (certification (string-ascii 50)))
+  (<= (len certification) u50))
+
 ;; --- Public Functions ---
 
 ;; @desc Registers a participant in the system (e.g., farmer, distributor).
@@ -81,7 +97,12 @@
     (asserts! (is-none (map-get? farms principal-to-register)) ERR-ALREADY-REGISTERED)
     (asserts! (is-valid-role role) ERR-INVALID-PARTICIPANT-TYPE)
 
-    ;; Register the participant details
+    ;; Validate input parameters
+    (asserts! (validate-name name) ERR-INVALID-PARTICIPANT-TYPE)
+    (asserts! (validate-location location) ERR-INVALID-PARTICIPANT-TYPE)
+    (asserts! (validate-certification certification) ERR-INVALID-PARTICIPANT-TYPE)
+
+    ;; Register the participant details with validated inputs
     (map-set farms principal-to-register {
       name: name,
       location: location,
